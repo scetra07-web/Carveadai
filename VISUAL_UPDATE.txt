@@ -1,0 +1,16 @@
+Snow Visuals - visual update
+
+Changes:
+- Added a Bloom toggle under Player.
+- Updated the shared glow renderer with layered, low-alpha outer passes and a crisp inner line.
+- Reworked Target ESP into an animated corner frame with a pulsing ground ring and orbiting highlights.
+- Target ESP remains limited to targets in line of sight; it does not render through walls.
+
+Bloom note:
+This build uses lightweight layered geometry glow. It is not a full-screen GPU bloom/post-processing shader.
+A true screen-space bloom pass requires a version-specific render pipeline/shader integration.
+
+Build status:
+The Gradle build could not be verified in this environment because the Gradle distribution
+could not be downloaded (network unavailable). Open the project in an environment with the
+required Gradle/Minecraft dependencies and run: ./gradlew build

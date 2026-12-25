@@ -3,20 +3,9 @@
   "id": "snowvisuals",
   "version": "1.0.0",
   "name": "Snow Visuals",
-  "description": "Clean, lightweight PvP HUD and client-side visual effects.",
+  "description": "Client-side visuals.",
   "environment": "client",
-  "entrypoints": {
-    "client": [
-      "de.carve.CarveVisuals"
-    ]
-  },
-  "mixins": [
-    "carvevisuals.mixins.json"
-  ],
-  "depends": {
-    "fabricloader": ">=0.20.1",
-    "minecraft": "~26.2",
-    "java": ">=25",
-    "fabric-api": "*"
-  }
+  "entrypoints": { "client": ["de.carve.CarveVisuals"] },
+  "mixins": ["carvevisuals.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*" }
 }

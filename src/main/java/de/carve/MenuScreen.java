@@ -29,25 +29,25 @@ public class MenuScreen extends Screen {
         long now = System.currentTimeMillis();
         g.fill(0, 0, width, height, 0x60000000);
         // falling snow behind the window
-        for (int i = 0; i < 18; i++) {
+        for (int i = 0; i < 70; i++) {
             int x = (int) ((i * 97 % 101) / 101.0 * width + Math.sin(now / 900.0 + i) * 6);
             int y = (int) ((now / (25.0 + i % 5 * 8) + i * 53) % height);
             int s = 1 + i % 3 / 2;
-            g.fill(x, y, x + s, y + s, 0x55FFFFFF);
+            g.fill(x, y, x + s, y + s, 0xA0FFFFFF);
         }
         int slide = (int) (18 * Math.pow(1 - Math.min(1, (now - opened) / 220.0), 3));
         int x = left(), y = top() + slide;
-        CarveVisuals.round(g, x, y, w(), h(), 0xF0121212);
-        CarveVisuals.round(g, x + 4, y + 4, 86, h() - 8, 0xFF1A1A1A);
+        CarveVisuals.panel(g, x, y, w(), h(), 0xF0121212, 0.0);
+        CarveVisuals.panel(g, x + 4, y + 4, 86, h() - 8, 0xFF181818, 1.4);
         g.text(font, "Snow Visuals", x + 14, y + 13, Settings.wave(0, 255), false);
         for (int c = 0; c < Settings.CATEGORIES.length; c++) {
             int by = y + 32 + c * 20;
             boolean hover = inside(mx, my, x + 8, by, 78, 17);
-            if (c == category || hover) CarveVisuals.round(g, x + 8, by, 78, 17, c == category ? 0xFF2E2E2E : 0xFF242424);
+            if (c == category || hover) CarveVisuals.panel(g, x + 8, by, 78, 17, c == category ? 0xFF292929 : 0xFF222222, c * 0.7);
             if (c == category) g.fill(x + 10, by + 4, x + 12, by + 13, Settings.wave(0, 255));
             g.text(font, Settings.CATEGORIES[c], x + 17, by + 5, c == category ? 0xFFFFFFFF : 0xFF9A9A9A, false);
         }
-        CarveVisuals.round(g, x + 8, y + h() - 25, 78, 17, 0xFF242424);
+        CarveVisuals.panel(g, x + 8, y + h() - 25, 78, 17, 0xFF222222, 2.0);
         g.fill(x + 15, y + h() - 20, x + 22, y + h() - 13, Settings.wave(0, 255));
         g.text(font, "Colors", x + 28, y + h() - 20, 0xFFFFFFFF, false);
 
@@ -56,10 +56,10 @@ public class MenuScreen extends Screen {
         for (int i = 0; i < modules.length; i++) {
             int cx = cardX(i), cy = cardY(i) + slide, cw = cardWidth();
             boolean on = Settings.on(modules[i]);
-            CarveVisuals.round(g, cx, cy, cw, 22, inside(mx, my, cx, cy, cw, 22) ? 0xFF282828 : 0xFF1C1C1C);
+            CarveVisuals.panel(g, cx, cy, cw, 22, inside(mx, my, cx, cy, cw, 22) ? 0xFF252525 : 0xFF1A1A1A, i * 0.55);
             g.text(font, font.plainSubstrByWidth(modules[i], cw - 34), cx + 7, cy + 7, on ? 0xFFFFFFFF : 0xFF8A8A8A, false);
             int sx = cx + cw - 24, sy = cy + 6;
-            CarveVisuals.round(g, sx, sy, 18, 10, on ? Settings.wave(i * 0.4, 255) : 0xFF3A3A3A);
+            CarveVisuals.panel(g, sx, sy, 18, 10, on ? Settings.wave(i * 0.4, 255) : 0xFF383838, i * 0.4);
             CarveVisuals.round(g, on ? sx + 9 : sx + 1, sy + 1, 8, 8, on ? 0xFF121212 : 0xFFB0B0B0);
         }
     }
