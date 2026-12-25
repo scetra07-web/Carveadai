@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "carvevisuals",
+  "version": "1.0.0",
+  "name": "Carve Visuals",
+  "description": "Client-side Visuals: China Hat, Jump Circles, Trails, Baby Player und mehr.",
+  "environment": "client",
+  "entrypoints": { "client": ["de.carve.CarveVisuals"] },
+  "mixins": ["carvevisuals.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*" }
+}
