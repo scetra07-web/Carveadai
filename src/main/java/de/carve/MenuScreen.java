@@ -45,7 +45,7 @@ public class MenuScreen extends Screen {
             int by = y + 32 + c * 20;
             boolean hover = inside(mx, my, x + 8, by, 78, 17);
             if (c == category || hover) {
-                CarveVisuals.round(g, x + 8, by, 78, 17, c == category ? 0xBFFFFFFF : 0x442FFFFFFF);
+                CarveVisuals.round(g, x + 8, by, 78, 17, c == category ? 0xBFFFFFFF : 0x442F2F2F);
                 CarveVisuals.round(g, x + 9, by + 1, 76, 15, c == category ? 0xFF292D36 : 0xFF20232A);
             }
             if (c == category) g.fill(x + 10, by + 4, x + 12, by + 13, Settings.wave(0, 255));
