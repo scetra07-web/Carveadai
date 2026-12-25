@@ -29,11 +29,11 @@ public class MenuScreen extends Screen {
         long now = System.currentTimeMillis();
         g.fill(0, 0, width, height, 0x60000000);
         // falling snow behind the window
-        for (int i = 0; i < 70; i++) {
+        for (int i = 0; i < 18; i++) {
             int x = (int) ((i * 97 % 101) / 101.0 * width + Math.sin(now / 900.0 + i) * 6);
             int y = (int) ((now / (25.0 + i % 5 * 8) + i * 53) % height);
             int s = 1 + i % 3 / 2;
-            g.fill(x, y, x + s, y + s, 0xA0FFFFFF);
+            g.fill(x, y, x + s, y + s, 0x55FFFFFF);
         }
         int slide = (int) (18 * Math.pow(1 - Math.min(1, (now - opened) / 220.0), 3));
         int x = left(), y = top() + slide;

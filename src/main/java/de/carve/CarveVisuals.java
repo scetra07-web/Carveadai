@@ -391,42 +391,78 @@ public class CarveVisuals implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         long now = System.currentTimeMillis();
+
         boolean attacking = mc.options.keyAttack.isDown();
         if (attacking && !wasAttacking) clicks.add(now);
         wasAttacking = attacking;
         clicks.removeIf(t -> now - t > 1000);
 
-        int y = 5;
+        final int accent = Settings.rgb(0);
+        final int panel = 0xD90A0B10;
+        final int panelSoft = 0xB90A0B10;
+        final int white = 0xFFF7F7FA;
+        final int muted = 0xFFAAAAB5;
+
+        // Compact segmented header: restrained spacing, no oversized blocks.
         if (Settings.on("Top Bar")) {
-            int x = label(g, "Snow Visuals", 5, y);
-            x = label(g, mc.getUser().getName(), x, y);
-            x = label(g, mc.getFps() + " FPS", x, y);
-            label(g, mc.getSingleplayerServer() != null ? "Singleplayer" : "Multiplayer", x, y);
-            y += 17;
+            int x = 14, y = 12, h = 25;
+            String[] parts = {
+                "✦ Snow Visuals",
+                mc.getUser().getName(),
+                "● " + java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")),
+                "▮ " + mc.getFps() + " FPS"
+            };
+            int[] widths = new int[parts.length];
+            int total = 16;
+            for (int i = 0; i < parts.length; i++) {
+                widths[i] = mc.font.width(parts[i]) + (i == 0 ? 17 : 18);
+                total += widths[i] + (i == 0 ? 0 : 1);
+            }
+            round(g, x, y, total, h, panel);
+            int px = x + 8;
+            for (int i = 0; i < parts.length; i++) {
+                if (i > 0) {
+                    g.fill(px - 5, y + 6, px - 4, y + h - 6, 0x553F414B);
+                }
+                g.text(mc.font, parts[i], px, y + 8, i == 0 ? accent : white, false);
+                px += widths[i];
+            }
+
             var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
-            Runtime runtime = Runtime.getRuntime();
-            x = label(g, (info == null ? 0 : info.getLatency()) + " ms", 5, y);
-            label(g, "RAM " + (runtime.totalMemory() - runtime.freeMemory()) * 100 / runtime.maxMemory() + "%", x, y);
-            y += 17;
+            String ping = (info == null ? "--" : info.getLatency()) + " ms";
+            String speed = String.format(java.util.Locale.ROOT, "%.1f BPS",
+                    Math.hypot(mc.player.getDeltaMovement().x, mc.player.getDeltaMovement().z) * 20);
+            String coords = mc.player.getBlockX() + "  " + mc.player.getBlockY() + "  " + mc.player.getBlockZ();
+            int y2 = y + h + 5, sx = x;
+            String[] details = {"◉ " + ping, "⌁ " + speed, "⌖ " + coords};
+            for (String value : details) {
+                int w = mc.font.width(value) + 18;
+                round(g, sx, y2, w, 20, panelSoft);
+                g.text(mc.font, value, sx + 9, y2 + 6, muted, false);
+                sx += w + 4;
+            }
         }
-        if (Settings.on("Clock")) {
-            label(g, java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")), 5, y);
-            y += 17;
+
+        if (Settings.on("Clock") && !Settings.on("Top Bar")) {
+            drawChip(g, java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")),
+                    14, 12, panelSoft, white, accent);
         }
         if (Settings.on("CPS")) {
-            label(g, clicks.size() + " CPS", 5, y);
-            y += 17;
+            int y = Settings.on("Top Bar") ? 65 : 12;
+            drawChip(g, clicks.size() + " CPS", 14, y, panelSoft, white, accent);
         }
-        if (Settings.on("Potions")) potions(g, y + 3);
-        if (Settings.on("Info Bar")) {
+        if (Settings.on("Potions")) potions(g, Settings.on("Top Bar") ? 65 : 34);
+        if (Settings.on("Info Bar") && !Settings.on("Top Bar")) {
             Vec3 v = mc.player.getDeltaMovement();
-            int x = label(g, String.format("%.1f BPS", Math.hypot(v.x, v.z) * 20), 5, g.guiHeight() - 19);
-            label(g, mc.player.getBlockX() + ", " + mc.player.getBlockY() + ", " + mc.player.getBlockZ(), x, g.guiHeight() - 19);
+            String speed = String.format(java.util.Locale.ROOT, "%.1f BPS", Math.hypot(v.x, v.z) * 20);
+            drawChip(g, speed + "  ·  " + mc.player.getBlockX() + " " +
+                    mc.player.getBlockY() + " " + mc.player.getBlockZ(),
+                    14, g.guiHeight() - 30, panelSoft, white, accent);
         }
         if (Settings.on("Inventory")) inventory(g);
 
         if (Settings.on("Keystrokes")) {
-            int x = 5, k = g.guiHeight() - 90;
+            int x = 14, k = g.guiHeight() - 76;
             key(g, "W", x + 20, k, 18, mc.options.keyUp.isDown());
             key(g, "A", x, k + 20, 18, mc.options.keyLeft.isDown());
             key(g, "S", x + 20, k + 20, 18, mc.options.keyDown.isDown());
@@ -434,15 +470,18 @@ public class CarveVisuals implements ClientModInitializer {
             key(g, "SPACE", x, k + 40, 58, mc.options.keyJump.isDown());
         }
         if (Settings.on("Module List")) {
-            int ly = 5;
+            int ly = 12;
             for (int c = 0; c < 3; c++) {
                 for (String name : Settings.MODULES[c]) {
                     if (!Settings.on(name)) continue;
-                    g.text(mc.font, name, g.guiWidth() - mc.font.width(name) - 5, ly, Settings.wave(ly / 30.0, 255), true);
-                    ly += 10;
+                    int w = mc.font.width(name) + 14;
+                    round(g, g.guiWidth() - w - 12, ly - 3, w, 15, panelSoft);
+                    g.text(mc.font, name, g.guiWidth() - w - 5, ly, muted, false);
+                    ly += 18;
                 }
             }
         }
+
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
         if (Settings.on("Crosshair") && mc.options.getCameraType().isFirstPerson()) {
             for (int i = 0; i < 32; i++) {
@@ -454,25 +493,36 @@ public class CarveVisuals implements ClientModInitializer {
         if (Settings.on("Hit Marker") && now - hitAt < 250) {
             for (int i = 4; i < 9; i++) {
                 for (int dx = -1; dx <= 1; dx += 2) {
-                    for (int dy = -1; dy <= 1; dy += 2) g.fill(cx + dx * i, cy + dy * i, cx + dx * i + 1, cy + dy * i + 1, 0xFFFFFFFF);
+                    for (int dy = -1; dy <= 1; dy += 2)
+                        g.fill(cx + dx * i, cy + dy * i, cx + dx * i + 1, cy + dy * i + 1, 0xFFFFFFFF);
                 }
             }
         }
+
         if (Settings.on("Target HUD") && target != null && mc.player.hasLineOfSight(target)) {
-            int x = cx + 14, ty = cy + 14;
             float health = Math.max(0, Math.min(1, target.getHealth() / target.getMaxHealth()));
             String name = target.getName().getString();
-            int w = Math.max(104, mc.font.width(name) + 40);
-            round(g, x, ty, w, 32, PANEL);
-            round(g, x + 4, ty + 4, 24, 24, now - hitAt < 250 ? 0xFFC0344A : 0xFF303030);
-            String initial = name.substring(0, Math.min(1, name.length()));
-            g.text(mc.font, initial, x + 16 - mc.font.width(initial) / 2, ty + 12, 0xFFFFFFFF, false);
-            g.text(mc.font, name, x + 33, ty + 6, 0xFFFFFFFF, false);
-            String hp = String.valueOf((int) Math.ceil(target.getHealth()));
-            g.text(mc.font, hp, x + w - 5 - mc.font.width(hp), ty + 17, MUTED, false);
-            int bar = w - 56;
-            g.fill(x + 33, ty + 22, x + 33 + bar, ty + 24, 0xFF333333);
-            g.fill(x + 33, ty + 22, x + 33 + (int) (bar * health), ty + 24, Settings.wave(0, 255));
+            String hp = String.format(java.util.Locale.ROOT, "%.1f HP", Math.max(0, target.getHealth()));
+            int w = Math.max(148, Math.max(mc.font.width(name), mc.font.width(hp)) + 54);
+            int x = cx - w / 2, ty = g.guiHeight() - 53;
+            round(g, x, ty, w, 40, panel);
+            round(g, x + 7, ty + 7, 26, 26, 0xFF242630);
+            String initial = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+            g.text(mc.font, initial, x + 20 - mc.font.width(initial) / 2, ty + 16, accent, false);
+            g.text(mc.font, mc.font.plainSubstrByWidth(name, w - 52), x + 40, ty + 8, white, false);
+            g.text(mc.font, hp, x + 40, ty + 21, muted, false);
+            int bx = x + 40, by = ty + 33, bw = w - 49;
+            round(g, bx, by, bw, 3, 0xFF343640);
+            if (health > 0) round(g, bx, by, Math.max(1, (int) (bw * health)), 3, 0xFF000000 | accent);
         }
+    }
+
+    private void drawChip(GuiGraphicsExtractor g, String value, int x, int y,
+                          int background, int foreground, int accent) {
+        Minecraft mc = Minecraft.getInstance();
+        int w = mc.font.width(value) + 20;
+        round(g, x, y, w, 20, background);
+        g.fill(x + 7, y + 7, x + 10, y + 10, 0xFF000000 | (accent & 0xFFFFFF));
+        g.text(mc.font, value, x + 14, y + 6, foreground, false);
     }
 }
