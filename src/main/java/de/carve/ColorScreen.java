@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import java.awt.Color;
 
 public class ColorScreen extends Screen {
-    private static final int[] PRESETS = {0xA855F7, 0x22D3EE, 0xFF4D6D, 0x4ADE80, 0xFACC15, 0xFF8A00, 0x3B82F6, 0xFF66CC, 0xFF0000, 0xFFFFFF};
+    private static final int[] PRESETS = {0xFF5FA8, 0xFFFFFF, 0xFF4D6D, 0xFF99C8, 0xD9B3FF, 0xFF8A00, 0xFACC15, 0x4ADE80, 0xFF0000, 0x9A9A9A};
     private int slot;
     private final float[] hsb = new float[3];
 
@@ -23,9 +23,9 @@ public class ColorScreen extends Screen {
         super.extractRenderState(g, mx, my, delta);
         int x = width / 2 - 100, y = height / 2 - 90;
         g.fill(0, 0, width, height, 0x70000000);
-        g.fill(x - 10, y - 10, x + 210, y + 185, 0xF0101018);
+        g.fill(x - 10, y - 10, x + 210, y + 185, 0xF0121212);
         for (int i = 0; i < 2; i++) {
-            g.fill(x + i * 102, y, x + i * 102 + 98, y + 18, slot == i ? 0xFF303044 : 0xFF181822);
+            g.fill(x + i * 102, y, x + i * 102 + 98, y + 18, slot == i ? 0xFF333333 : 0xFF1C1C1C);
             g.fill(x + i * 102 + 4, y + 4, x + i * 102 + 14, y + 14, 0xFF000000 | Settings.rgb(i));
             g.text(font, i == 0 ? "Primary" : "Secondary", x + i * 102 + 20, y + 5, 0xFFFFFFFF, false);
         }
@@ -41,7 +41,7 @@ public class ColorScreen extends Screen {
         int hx = x + (int) (hsb[0] * 198);
         g.fill(hx, y + 110, hx + 2, y + 126, 0xFFFFFFFF);
         for (int i = 0; i < PRESETS.length; i++) g.fill(x + i * 20, y + 134, x + i * 20 + 18, y + 152, 0xFF000000 | PRESETS[i]);
-        g.fill(x + 60, y + 160, x + 140, y + 176, 0xFF262636);
+        g.fill(x + 60, y + 160, x + 140, y + 176, 0xFF2A2A2A);
         g.text(font, "Back", width / 2 - font.width("Back") / 2, y + 164, 0xFFFFFFFF, false);
     }
 

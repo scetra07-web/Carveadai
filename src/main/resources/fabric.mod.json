@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "carvevisuals",
+  "id": "snowvisuals",
   "version": "1.0.0",
-  "name": "Carve Visuals",
+  "name": "Snow Visuals",
   "description": "Client-side visuals.",
   "environment": "client",
   "entrypoints": { "client": ["de.carve.CarveVisuals"] },

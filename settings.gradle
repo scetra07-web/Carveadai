@@ -4,4 +4,4 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = 'CarveVisuals'
+rootProject.name = 'SnowVisuals'
