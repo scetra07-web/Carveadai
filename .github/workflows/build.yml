@@ -1,16 +1,26 @@
 name: build
 on: [push, workflow_dispatch]
 jobs:
-  jar:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: unzip -q SnowVisuals-26.2-source.zip -d /tmp/src
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
-      - run: bash ./gradlew build
-      - uses: actions/upload-artifact@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: CarveVisuals
-          path: build/libs/*.jar
+          gradle-version: '9.5.1'
+      - name: Bauen
+        shell: bash
+        working-directory: /tmp/src/SnowVisuals-26.2-source
+        run: gradle build --stacktrace 2>&1 | tee build-log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ergebnis
+          path: |
+            /tmp/src/SnowVisuals-26.2-source/build/libs/*.jar
+            /tmp/src/SnowVisuals-26.2-source/build-log.txt
