@@ -37,17 +37,21 @@ public class MenuScreen extends Screen {
         }
         int slide = (int) (18 * Math.pow(1 - Math.min(1, (now - opened) / 220.0), 3));
         int x = left(), y = top() + slide;
-        CarveVisuals.panel(g, x, y, w(), h(), 0xF0121212, 0.0);
-        CarveVisuals.panel(g, x + 4, y + 4, 86, h() - 8, 0xFF181818, 1.4);
+        CarveVisuals.round(g, x - 1, y - 1, w() + 2, h() + 2, 0x55FFFFFF);
+        CarveVisuals.round(g, x, y, w(), h(), 0xF00B0D12);
+        CarveVisuals.round(g, x + 4, y + 4, 86, h() - 8, 0xFF14171E);
         g.text(font, "Snow Visuals", x + 14, y + 13, Settings.wave(0, 255), false);
         for (int c = 0; c < Settings.CATEGORIES.length; c++) {
             int by = y + 32 + c * 20;
             boolean hover = inside(mx, my, x + 8, by, 78, 17);
-            if (c == category || hover) CarveVisuals.panel(g, x + 8, by, 78, 17, c == category ? 0xFF292929 : 0xFF222222, c * 0.7);
+            if (c == category || hover) {
+                CarveVisuals.round(g, x + 8, by, 78, 17, c == category ? 0xBFFFFFFF : 0x442FFFFFFF);
+                CarveVisuals.round(g, x + 9, by + 1, 76, 15, c == category ? 0xFF292D36 : 0xFF20232A);
+            }
             if (c == category) g.fill(x + 10, by + 4, x + 12, by + 13, Settings.wave(0, 255));
             g.text(font, Settings.CATEGORIES[c], x + 17, by + 5, c == category ? 0xFFFFFFFF : 0xFF9A9A9A, false);
         }
-        CarveVisuals.panel(g, x + 8, y + h() - 25, 78, 17, 0xFF222222, 2.0);
+        CarveVisuals.round(g, x + 8, y + h() - 25, 78, 17, 0xFF242424);
         g.fill(x + 15, y + h() - 20, x + 22, y + h() - 13, Settings.wave(0, 255));
         g.text(font, "Colors", x + 28, y + h() - 20, 0xFFFFFFFF, false);
 
@@ -56,10 +60,12 @@ public class MenuScreen extends Screen {
         for (int i = 0; i < modules.length; i++) {
             int cx = cardX(i), cy = cardY(i) + slide, cw = cardWidth();
             boolean on = Settings.on(modules[i]);
-            CarveVisuals.panel(g, cx, cy, cw, 22, inside(mx, my, cx, cy, cw, 22) ? 0xFF252525 : 0xFF1A1A1A, i * 0.55);
+            boolean cardHover = inside(mx, my, cx, cy, cw, 22);
+            CarveVisuals.round(g, cx, cy, cw, 22, cardHover ? 0x8FFFFFFF : 0x553A3F4A);
+            CarveVisuals.round(g, cx + 1, cy + 1, cw - 2, 20, cardHover ? 0xFF252A33 : 0xFF171A21);
             g.text(font, font.plainSubstrByWidth(modules[i], cw - 34), cx + 7, cy + 7, on ? 0xFFFFFFFF : 0xFF8A8A8A, false);
             int sx = cx + cw - 24, sy = cy + 6;
-            CarveVisuals.panel(g, sx, sy, 18, 10, on ? Settings.wave(i * 0.4, 255) : 0xFF383838, i * 0.4);
+            CarveVisuals.round(g, sx, sy, 18, 10, on ? Settings.wave(i * 0.4, 255) : 0xFF3A3A3A);
             CarveVisuals.round(g, on ? sx + 9 : sx + 1, sy + 1, 8, 8, on ? 0xFF121212 : 0xFFB0B0B0);
         }
     }

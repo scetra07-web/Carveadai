@@ -9,13 +9,13 @@ import java.util.Properties;
 public final class Settings {
     public static final String[] CATEGORIES = {"Player", "Combat", "World", "HUD"};
     public static final String[][] MODULES = {
-            {"China Hat", "Halo", "Double Halo", "Wings", "Orbit Orbs", "Trail", "Foot Aura", "Sparkle Aura", "Bloom"},
+            {"China Hat", "Halo", "Wings", "Orbit Orbs", "Trail", "Foot Aura"},
             {"Target ESP", "Target HUD", "Hit Slash", "Hit Stars", "Hit Sound", "Hit Marker", "Kill Hearts"},
             {"Jump Circles", "Landing Ripple", "Snow Particles"},
             {"Top Bar", "Potions", "Inventory", "Info Bar", "Keystrokes", "CPS", "Clock", "Crosshair", "Module List"}};
 
     private static final java.util.Set<String> OFF_BY_DEFAULT = java.util.Set.of(
-            "Halo", "Double Halo", "Wings", "Orbit Orbs", "Trail", "Foot Aura", "Sparkle Aura", "Target ESP",
+            "Halo", "Wings", "Orbit Orbs", "Trail", "Foot Aura", "Target ESP",
             "Keystrokes", "CPS", "Clock", "Crosshair", "Module List");
 
     private static final Properties DATA = new Properties();

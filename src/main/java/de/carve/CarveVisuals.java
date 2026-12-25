@@ -220,30 +220,11 @@ public class CarveVisuals implements ClientModInitializer {
         return center.add(Math.cos(a) * radius, 0, Math.sin(a) * radius);
     }
 
-    /** Lightweight layered bloom around geometry (not a full-screen post-process shader). */
+    /** A line with a soft glow around it. */
     private static void glow(Vec3 a, Vec3 b, double offset, int alpha) {
-        if (Settings.on("Bloom")) {
-            Gizmos.line(a, b, Settings.wave(offset, Math.max(1, alpha / 18)), 13.0f);
-            Gizmos.line(a, b, Settings.wave(offset, Math.max(1, alpha / 9)), 8.0f);
-            Gizmos.line(a, b, Settings.wave(offset, alpha / 4), 4.5f);
-        }
-        Gizmos.line(a, b, Settings.wave(offset, alpha), 1.65f);
-    }
-
-    /** Clean animated corner frame around a visible target. */
-    private static void targetFrame(LivingEntity entity, long now) {
-        var box = entity.getBoundingBox().inflate(0.035);
-        double x0=box.minX, y0=box.minY, z0=box.minZ;
-        double x1=box.maxX, y1=box.maxY, z1=box.maxZ;
-        Vec3[] c = {new Vec3(x0,y0,z0),new Vec3(x1,y0,z0),new Vec3(x1,y0,z1),new Vec3(x0,y0,z1),
-                    new Vec3(x0,y1,z0),new Vec3(x1,y1,z0),new Vec3(x1,y1,z1),new Vec3(x0,y1,z1)};
-        int[][] edges={{0,1},{1,2},{2,3},{3,0},{4,5},{5,6},{6,7},{7,4},{0,4},{1,5},{2,6},{3,7}};
-        int alpha=(int)(220*(0.82+0.18*Math.sin(now/170.0)));
-        for(int i=0;i<edges.length;i++){
-            Vec3 a=c[edges[i][0]], b=c[edges[i][1]], d=b.subtract(a);
-            glow(a,a.add(d.scale(0.34)),i*0.55,alpha);
-            glow(b,b.subtract(d.scale(0.34)),i*0.55,alpha);
-        }
+        Gizmos.line(a, b, Settings.wave(offset, alpha / 6), 9.0f);
+        Gizmos.line(a, b, Settings.wave(offset, alpha / 3), 5.0f);
+        Gizmos.line(a, b, Settings.wave(offset, alpha), 2.0f);
     }
 
     private static void glowRing(Vec3 center, double radius, double offset, int alpha) {
@@ -283,19 +264,6 @@ public class CarveVisuals implements ClientModInitializer {
         }
         if (visible && Settings.on("Halo")) {
             glowRing(pos.add(0, head + 0.5 + Math.sin(time * 2) * 0.04, 0), 0.3, 2, 255);
-        }
-        if (visible && Settings.on("Double Halo")) {
-            double bob = Math.sin(time * 1.8) * 0.035;
-            glowRing(pos.add(0, head + 0.40 + bob, 0), 0.34, time * 0.45, 205);
-            glowRing(pos.add(0, head + 0.49 - bob, 0), 0.25, -time * 0.55, 145);
-        }
-        if (visible && Settings.on("Sparkle Aura")) {
-            for (int i = 0; i < 8; i++) {
-                double a = time * 0.72 + i * Math.PI / 4;
-                double bob = Math.sin(time * 2.2 + i * 1.7) * 0.16;
-                Vec3 spark = pos.add(Math.cos(a) * 0.72, 0.65 + bob + (i % 3) * 0.27, Math.sin(a) * 0.72);
-                orb(spark, i * 0.7, (int)(125 + 75 * (0.5 + 0.5 * Math.sin(time * 2 + i))));
-            }
         }
         if (visible && Settings.on("Wings")) {
             double yaw = Math.toRadians(mc.player.getPreciseBodyRotation(partial));
@@ -345,62 +313,72 @@ public class CarveVisuals implements ClientModInitializer {
             }
         }
 
-        // Visible-target-only ESP: clean corner frame, soft ground ring and orbiting accents.
-        if (Settings.on("Target ESP") && target != null && target.isAlive()
-                && mc.player.hasLineOfSight(target)) {
-            targetFrame(target, now);
+        // Line of sight only: a thin, animated 3D frame plus orbit accents.
+        if (Settings.on("Target ESP") && target != null && mc.player.hasLineOfSight(target)) {
+            var box = target.getBoundingBox().inflate(0.045);
+            Vec3[] corners = {
+                    new Vec3(box.minX, box.minY, box.minZ), new Vec3(box.maxX, box.minY, box.minZ),
+                    new Vec3(box.maxX, box.minY, box.maxZ), new Vec3(box.minX, box.minY, box.maxZ),
+                    new Vec3(box.minX, box.maxY, box.minZ), new Vec3(box.maxX, box.maxY, box.minZ),
+                    new Vec3(box.maxX, box.maxY, box.maxZ), new Vec3(box.minX, box.maxY, box.maxZ)
+            };
+            int[][] edges = {{0,1},{1,2},{2,3},{3,0},{4,5},{5,6},{6,7},{7,4},{0,4},{1,5},{2,6},{3,7}};
+            double pulse = 0.72 + 0.28 * Math.sin(time * 4.0);
+            for (int[] edge : edges) {
+                Vec3 a = corners[edge[0]], b = corners[edge[1]];
+                Gizmos.line(a, b, Settings.wave(time * 0.25, (int)(95 * pulse)), 5.0f);
+                Gizmos.line(a, b, 0xDFFFFFFF, 1.15f);
+            }
             Vec3 base = target.getPosition(partial);
-            double pulse = 0.72 + 0.28 * Math.sin(time * 3.2);
-            glowRing(base.add(0, 0.035, 0), 0.48 + pulse * 0.08, 1.4, (int)(180 * pulse));
-            for (int i = 0; i < 3; i++) {
-                double a = time * 1.8 + i * Math.PI * 2 / 3;
-                Vec3 dot = base.add(Math.cos(a) * 0.62,
-                        target.getBbHeight() * (0.25 + 0.25 * i), Math.sin(a) * 0.62);
-                orb(dot, i * 2.1, (int)(190 * pulse));
+            for (int k = 0; k < 3; k++) {
+                for (int i = 0; i < 14; i++) {
+                    double a = time * 4 - i * 0.12 + k * Math.PI * 2 / 3, b = a - 0.12;
+                    double y = target.getBbHeight() * (Math.sin(time * 2 + k) + 1) / 2;
+                    glow(base.add(Math.cos(a) * 0.7, y, Math.sin(a) * 0.7),
+                            base.add(Math.cos(b) * 0.7, y, Math.sin(b) * 0.7), k * 2, 255 - i * 17);
+                }
             }
         }
     }
 
     private static final int PANEL = 0xC0121212, MUTED = 0xFF9A9A9A;
 
-    /** Rounded surface with a subtle one-pixel animated accent edge. */
-    static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int fill, double phase) {
-        round(g, x, y, w, h, Settings.wave(phase, 105));
-        round(g, x + 1, y + 1, w - 2, h - 2, fill);
-        // A restrained top highlight makes the edge read cleanly without a heavy neon border.
-        g.fill(x + 7, y + 1, x + w - 7, y + 2, Settings.wave(phase + 1.2, 95));
-    }
-
-    /** Filled rectangle with rounded corners. */
+    /** Smooth scanline-rounded rectangle; avoids the stair-stepped 1px corners. */
     static void round(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-        g.fill(x, y + 3, x + w, y + h - 3, color);
-        g.fill(x + 1, y + 1, x + w - 1, y + 3, color);
-        g.fill(x + 1, y + h - 3, x + w - 1, y + h - 1, color);
-        g.fill(x + 3, y, x + w - 3, y + 1, color);
-        g.fill(x + 3, y + h - 1, x + w - 3, y + h, color);
+        if (w <= 0 || h <= 0) return;
+        int r = Math.min(8, Math.max(2, Math.min(w, h) / 2));
+        double rr = (double) r * r;
+        for (int row = 0; row < h; row++) {
+            double dy = row < r ? r - row - 0.5 : row >= h - r ? row - (h - r) + 0.5 : 0;
+            int inset = dy == 0 ? 0 : (int) Math.ceil(r - Math.sqrt(Math.max(0, rr - dy * dy)));
+            g.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
+        }
     }
 
-    /** A small panel with an accent dot; returns the x position for the next one. */
+    /** Fine outline and inset fill create a crisp, rounded glass-like HUD pill. */
     private int label(GuiGraphicsExtractor g, String text, int x, int y) {
         Minecraft mc = Minecraft.getInstance();
-        int w = mc.font.width(text) + 18;
-        panel(g, x, y, w, 14, PANEL, x / 60.0);
-        round(g, x + 4, y + 4, 6, 6, Settings.wave(x / 60.0, 255));
-        g.text(mc.font, text, x + 13, y + 3, 0xFFFFFFFF, false);
-        return x + w + 3;
+        int w = mc.font.width(text) + 27;
+        round(g, x, y, w, 22, 0xBFFFFFFF);
+        round(g, x + 1, y + 1, w - 2, 20, 0xE50D1016);
+        round(g, x + 6, y + 8, 6, 6, Settings.wave(x / 60.0, 245));
+        g.fill(x + 7, y + 9, x + 9, y + 11, 0xFFFFFFFF);
+        g.text(mc.font, text, x + 18, y + 6, 0xFFFFFFFF, false);
+        return x + w + 5;
     }
 
     private void key(GuiGraphicsExtractor g, String name, int x, int y, int w, boolean down) {
         Minecraft mc = Minecraft.getInstance();
-        panel(g, x, y, w, 18, down ? Settings.wave(x / 30.0, 220) : PANEL, x / 30.0);
-        g.text(mc.font, name, x + (w - mc.font.width(name)) / 2, y + 5, down ? 0xFF101010 : 0xFFFFFFFF, false);
+        round(g, x, y, w, 18, down ? Settings.wave(x / 30.0, 235) : 0xBFFFFFFF);
+        round(g, x + 1, y + 1, w - 2, 16, down ? 0xCCFFFFFF : 0xD9101218);
+        g.text(mc.font, name, x + (w - mc.font.width(name)) / 2, y + 5, down ? 0xFF111318 : 0xFFF4F5F8, false);
     }
 
     private void potions(GuiGraphicsExtractor g, int y) {
         Minecraft mc = Minecraft.getInstance();
         var active = new ArrayList<>(mc.player.getActiveEffects());
         if (active.isEmpty()) return;
-        panel(g, 5, y, 130, 18 + active.size() * 11, PANEL, 0.4);
+        round(g, 5, y, 130, 18 + active.size() * 11, PANEL);
         g.text(mc.font, "Potions", 11, y + 5, 0xFFFFFFFF, false);
         int ly = y + 17;
         for (var effect : active) {
@@ -418,7 +396,7 @@ public class CarveVisuals implements ClientModInitializer {
     private void inventory(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         int x = g.guiWidth() - 157, y = g.guiHeight() - 108;
-        panel(g, x, y, 152, 68, PANEL, 1.1);
+        round(g, x, y, 152, 68, PANEL);
         g.text(mc.font, "Inventory", x + 6, y + 5, 0xFFFFFFFF, false);
         for (int i = 0; i < 27; i++) {
             var stack = mc.player.getInventory().getItem(i + 9);
@@ -444,12 +422,12 @@ public class CarveVisuals implements ClientModInitializer {
             x = label(g, mc.getUser().getName(), x, y);
             x = label(g, mc.getFps() + " FPS", x, y);
             label(g, mc.getSingleplayerServer() != null ? "Singleplayer" : "Multiplayer", x, y);
-            y += 17;
+            y += 28;
             var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
             Runtime runtime = Runtime.getRuntime();
             x = label(g, (info == null ? 0 : info.getLatency()) + " ms", 5, y);
             label(g, "RAM " + (runtime.totalMemory() - runtime.freeMemory()) * 100 / runtime.maxMemory() + "%", x, y);
-            y += 17;
+            y += 28;
         }
         if (Settings.on("Clock")) {
             label(g, java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")), 5, y);
@@ -505,7 +483,7 @@ public class CarveVisuals implements ClientModInitializer {
             float health = Math.max(0, Math.min(1, target.getHealth() / target.getMaxHealth()));
             String name = target.getName().getString();
             int w = Math.max(104, mc.font.width(name) + 40);
-            panel(g, x, ty, w, 32, PANEL, 0.8);
+            round(g, x, ty, w, 32, PANEL);
             round(g, x + 4, ty + 4, 24, 24, now - hitAt < 250 ? 0xFFC0344A : 0xFF303030);
             String initial = name.substring(0, Math.min(1, name.length()));
             g.text(mc.font, initial, x + 16 - mc.font.width(initial) / 2, ty + 12, 0xFFFFFFFF, false);

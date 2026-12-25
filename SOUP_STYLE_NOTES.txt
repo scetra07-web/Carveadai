@@ -1,0 +1,17 @@
+SnowVisuals – Soup-inspired visual refresh
+
+This update uses the supplied Soup Visuals archive as a visual reference only.
+It does not copy Soup Visuals' proprietary source code, shaders, textures, fonts,
+sounds, or other bundled assets. SnowVisuals keeps its own implementation.
+
+Changes:
+- smoother scanline-rounded UI geometry
+- cleaner outlined HUD pills with inset dark surfaces and compact accent markers
+- softer key display styling
+- refined menu panel, category tabs, and module cards
+- added a thin animated 3D target frame with a restrained glow, in addition to
+  SnowVisuals' existing orbit accents
+
+Build note:
+The source archive targets Minecraft 26.2 / Java 25. A full Gradle build has not
+been run in this environment, so test with the matching Fabric toolchain.

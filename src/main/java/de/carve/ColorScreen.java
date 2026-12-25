@@ -23,9 +23,9 @@ public class ColorScreen extends Screen {
         super.extractRenderState(g, mx, my, delta);
         int x = width / 2 - 100, y = height / 2 - 90;
         g.fill(0, 0, width, height, 0x70000000);
-        CarveVisuals.panel(g, x - 10, y - 10, 220, 195, 0xF0121212, 0.2);
+        g.fill(x - 10, y - 10, x + 210, y + 185, 0xF0121212);
         for (int i = 0; i < 2; i++) {
-            CarveVisuals.panel(g, x + i * 102, y, 98, 18, slot == i ? 0xFF303030 : 0xFF1B1B1B, i * 0.9);
+            g.fill(x + i * 102, y, x + i * 102 + 98, y + 18, slot == i ? 0xFF333333 : 0xFF1C1C1C);
             g.fill(x + i * 102 + 4, y + 4, x + i * 102 + 14, y + 14, 0xFF000000 | Settings.rgb(i));
             g.text(font, i == 0 ? "Primary" : "Secondary", x + i * 102 + 20, y + 5, 0xFFFFFFFF, false);
         }
@@ -41,7 +41,7 @@ public class ColorScreen extends Screen {
         int hx = x + (int) (hsb[0] * 198);
         g.fill(hx, y + 110, hx + 2, y + 126, 0xFFFFFFFF);
         for (int i = 0; i < PRESETS.length; i++) g.fill(x + i * 20, y + 134, x + i * 20 + 18, y + 152, 0xFF000000 | PRESETS[i]);
-        CarveVisuals.panel(g, x + 60, y + 160, 80, 16, 0xFF252525, 1.0);
+        g.fill(x + 60, y + 160, x + 140, y + 176, 0xFF2A2A2A);
         g.text(font, "Back", width / 2 - font.width("Back") / 2, y + 164, 0xFFFFFFFF, false);
     }
 
