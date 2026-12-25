@@ -5,7 +5,6 @@
   "name": "Snow Visuals",
   "description": "Client-side visuals.",
   "environment": "client",
-  "entrypoints": { "client": ["de.carve.CarveVisuals"] },
-  "mixins": ["carvevisuals.mixins.json"],
+  "entrypoints": { "client": ["de.snow.SnowVisuals"] },
   "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*" }
 }

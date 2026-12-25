@@ -7,3 +7,7 @@ dependencies {
     implementation 'net.fabricmc.fabric-api:fabric-api:0.161.2+26.2'
 }
 tasks.withType(JavaCompile).configureEach { options.release = 25 }
+
+// Skip leftovers of the old name that may still be in the repository
+sourceSets.main.java.exclude 'de/carve/**'
+sourceSets.main.resources.exclude 'assets/carvevisuals/**', 'carvevisuals.mixins.json'
