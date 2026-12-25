@@ -3,7 +3,7 @@
   "id": "carvevisuals",
   "version": "1.0.0",
   "name": "Carve Visuals",
-  "description": "Client-side Visuals: China Hat, Jump Circles, Trails, Baby Player und mehr.",
+  "description": "Client-side visuals.",
   "environment": "client",
   "entrypoints": { "client": ["de.carve.CarveVisuals"] },
   "mixins": ["carvevisuals.mixins.json"],
